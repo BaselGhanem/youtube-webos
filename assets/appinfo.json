@@ -1,9 +1,9 @@
 {
-  "id": "youtube.leanback.v4",
+  "id": "com.baselghanem.youtube.test",
   "vendor": "webosbrew.org",
   "type": "web",
   "main": "index.html",
-  "title": "YouTube AdFree",
+  "title": "Basel TV Test",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "mediumLargeIcon": "mediumLargeIcon.png",
@@ -18,20 +18,6 @@
   "accessibility": {
     "supportsAudioGuidance": true
   },
-  "vendorExtension": {
-    "userAgent": "$browserName$/$browserVersion$ ($platformName$-$platformVersion$), _TV_O18/$firmwareVersion$ (LG, $modelName$, $networkMode$)",
-    "allowCrossDomain": true
-  },
-  "deeplinkingParams": "{\"contentTarget\":\"v=$CONTENTID\"}",
-  "inAppSearchParams": "{\"target\":\"q=$SEARCH_KEYWORD\"}",
-  "inAppVoiceIntent": "{\"target\":{\"intent\":\"$INTENT\",\"intentParam\":\"$INTENT_PARAM\",\"languageCode\":\"$LANG_CODE\"}}",
-  "supportQueryRouting": "{\"amazonAlexa\":true,\"googleAssistant\":true}",
   "enablePigScreenSaver": false,
-  "trustLevel": "netcast",
-  "privilegedJail": true,
-  "supportQuickStart": true,
-  "dialAppName": "YouTube",
-  "disableBackHistoryAPI": true,
-  "supportGIP": true,
-  "wolwowlan": true
+  "disableBackHistoryAPI": true
 }
