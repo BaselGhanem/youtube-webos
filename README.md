@@ -1,3 +1,11 @@
+## Basel TV | نسخة السيارة
+
+**[⬇ تنزيل نسخة السيارة (Android APK)](https://github.com/BaselGhanem/youtube-webos/raw/refs/heads/main/car/car.apk)** · [مجلد السيارة](./car/)
+
+نسخة منفصلة لشاشة أندرويد، خارج ZLink ولوقت الوقوف فقط. لا تغيّر تطبيق LG.
+
+---
+
 <h1 align="center">
   YouTube Ad-Free
 </h1>
