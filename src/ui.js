@@ -239,20 +239,33 @@ export function showNotification(text, time = 3000, color = 'grey') {
  * Initialize ability to hide YouTube logo in top right corner.
  */
 function initHideLogo() {
+  // Use real DOM nodes, not an upstream custom-element pseudo-element or data URI.
+  const brand = document.createElement('div');
+  brand.className = 'areen-brand';
+  brand.setAttribute('aria-label','AreenTube');
+  const play = document.createElement('span');
+  play.className = 'areen-brand-play';
+  const text = document.createElement('span');
+  text.textContent = 'AreenTube';
+  brand.appendChild(play); brand.appendChild(text);
+  document.body.appendChild(brand);
+  const original = 'ytlr-redux-connect-ytlr-logo-entity, ytlr-logo-entity';
   const style = document.createElement('style');
+  style.textContent = original + '{opacity:0!important;}';
   document.head.appendChild(style);
-
-  /** @type {(hide: boolean) => void} */
-  const setHidden = (hide) => {
-    const visibility = hide ? 'hidden' : 'visible';
-    style.textContent = `ytlr-redux-connect-ytlr-logo-entity { visibility: ${visibility}; }`;
-  };
-
-  setHidden(configRead('hideLogo'));
-
-  configAddChangeListener('hideLogo', (evt) => {
-    setHidden(evt.detail.newValue);
-  });
+  function refresh() {
+    if (!document.body.contains(brand)) document.body.appendChild(brand);
+    const watching = /(?:^|[\/#])watch(?:[?\/#]|$)/i.test(location.hash) ||
+      Array.from(document.querySelectorAll('ytlr-watch-default')).some(node => {
+        const r=node.getBoundingClientRect();
+        return r.width>0 && r.height>0 && getComputedStyle(node).visibility!=='hidden' && getComputedStyle(node).display!=='none';
+      });
+    brand.style.display = configRead('hideLogo') || watching ? 'none' : 'flex';
+  }
+  configAddChangeListener('hideLogo',refresh);
+  window.addEventListener('hashchange',refresh);
+  refresh();
+  setInterval(refresh,750);
 }
 
 function applyUIFixes() {
