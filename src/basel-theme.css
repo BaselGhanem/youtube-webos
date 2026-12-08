@@ -30,3 +30,13 @@ html.basel-theme ytlr-redux-connect-ytlr-logo-entity {
 @media (prefers-reduced-motion: reduce) {
   html.basel-theme * { scroll-behavior: auto !important; }
 }
+.basel-update-screen {
+ position: fixed; inset: 0; z-index: 2147483647;
+ box-sizing: border-box; background: radial-gradient(ellipse at 70% 15%,#174d51,#080e16 58%);
+ color: #f3ffff; text-align: center; padding: 12vh 12vw;
+ font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center;
+ border: .12rem solid #099999; outline: none;
+}
+.basel-update-screen h1 {font-size: 2.8rem; margin: .5rem 0; color:#73f5df;}
+.basel-update-screen p {font-size: 1.15rem; margin: .5rem 0; max-width: 80%; line-height: 1.5;}
+.basel-version {direction:ltr; letter-spacing:.1em; color:#79dcd5; font-size: .9rem; border:1px solid #427e81; padding:.6rem 1rem; border-radius:2rem;}
