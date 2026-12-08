@@ -172,3 +172,5 @@
 .areen-settings input:checked{background:#099999!important;}
 .areen-settings input:checked:before{left:1.2rem;background:#fff;}
 .areen-settings footer{display:flex;justify-content:space-between;align-items:center;color:#aabec3;font-size:.63rem;border-top:1px solid #30494d;padding-top:.55rem;margin-top:.35rem;}
+
+.areen-brand svg{display:block;width:7.5rem;height:auto;}
