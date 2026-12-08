@@ -3,8 +3,7 @@ import './spatial-navigation-polyfill.js';
 import {
   configAddChangeListener,
   configRead,
-  configWrite,
-  configGetDesc
+  configWrite
 } from './config.js';
 import './ui.css';
 
@@ -42,10 +41,11 @@ function getKeyColor(charCode) {
   return null;
 }
 
-function createConfigCheckbox(key) {
+function createConfigCheckbox(key, title) {
   const elmInput = document.createElement('input');
   elmInput.type = 'checkbox';
   elmInput.checked = configRead(key);
+  elmInput.tabIndex = -1;
 
   /** @type {(evt: Event) => void} */
   const changeHandler = (evt) => {
@@ -60,107 +60,90 @@ function createConfigCheckbox(key) {
 
   const elmLabel = document.createElement('label');
   elmLabel.appendChild(elmInput);
-  // Use non-breaking space (U+00A0)
-  elmLabel.appendChild(document.createTextNode('\u00A0' + configGetDesc(key)));
+  const text = document.createElement('span');
+  text.textContent = title;
+  elmLabel.appendChild(text);
 
   return elmLabel;
 }
 
-function createOptionsPanel() {
-  const elmContainer = document.createElement('div');
-
-  elmContainer.classList.add('ytaf-ui-container');
-  elmContainer.style['display'] = 'none';
-  elmContainer.setAttribute('tabindex', '-1');
-  elmContainer.setAttribute('role', 'dialog');
-  elmContainer.setAttribute('aria-modal', 'true');
-
-  elmContainer.addEventListener(
-    'focus',
-    () => console.debug('Options panel focused!'),
-    true
-  );
-  elmContainer.addEventListener(
-    'blur',
-    () => console.debug('Options panel blurred!'),
-    true
-  );
-
-  const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'AreenTube  |  Settings';
-  elmContainer.appendChild(elmHeading);
-
-  elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
-  elmContainer.appendChild(createConfigCheckbox('upgradeThumbnails'));
-  elmContainer.appendChild(createConfigCheckbox('hideLogo'));
-  elmContainer.appendChild(createConfigCheckbox('showWatch'));
-  elmContainer.appendChild(createConfigCheckbox('removeShorts'));
-  elmContainer.appendChild(createConfigCheckbox('forceHighResVideo'));
-  elmContainer.appendChild(createConfigCheckbox('removeEndscreen'));
-  elmContainer.appendChild(createConfigCheckbox('autoAccountSelect'));
-  elmContainer.appendChild(createConfigCheckbox('enableSponsorBlock'));
-
-  const elmBlock = document.createElement('blockquote');
-
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockSponsor'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockIntro'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockOutro'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockInteraction'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockSelfPromo'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockMusicOfftopic'));
-  elmBlock.appendChild(createConfigCheckbox('enableSponsorBlockPreview'));
-
-  elmContainer.appendChild(elmBlock);
-
-  const elmSponsorLink = document.createElement('small');
-  elmSponsorLink.className = 'ytaf-ui-sponsor';
-  elmSponsorLink.textContent =
-    'Sponsor segments skipping - https://sponsor.ajay.app';
-  elmContainer.appendChild(elmSponsorLink);
-
-  const version = document.createElement('div');
-  version.className = 'ytaf-ui-version';
-  version.textContent = `v${__YTAF_VERSION__}`;
-
-  elmContainer.appendChild(version);
-
-  return elmContainer;
-}
-
-const optionsPanel = createOptionsPanel();
+const groups = [
+  ['جودة المشاهدة', [['upgradeThumbnails','تحسين جودة الصور المصغرة'], ['forceHighResVideo','تشغيل الفيديو بأعلى دقة متاحة'], ['removeEndscreen','اخفاء بطاقات نهاية الفيديو']]],
+  ['الواجهة والحساب', [['hideLogo','اخفاء الشعار'], ['showWatch','عرض الساعة'], ['removeShorts','اخفاء المقاطع القصيرة من الاشتراكات'], ['autoAccountSelect','الدخول للحساب تلقائيا']]],
+  ['الاعلانات والمقاطع', [['enableAdBlock','حجب الاعلانات'], ['enableSponsorBlock','تخطي المقاطع غير المرغوبة'], ['enableSponsorBlockSponsor','تخطي الرعايات التجارية'], ['enableSponsorBlockSelfPromo','تخطي الترويج الذاتي']]],
+  ['تفاصيل التخطي', [['enableSponsorBlockIntro','تخطي المقدمة'], ['enableSponsorBlockOutro','تخطي الخاتمة'], ['enableSponsorBlockInteraction','تخطي طلبات الاعجاب والاشتراك'], ['enableSponsorBlockMusicOfftopic','تخطي المقاطع خارج الموسيقى'], ['enableSponsorBlockPreview','تخطي الملخصات والمعاينات']]]
+];
+let category = 0, selected = 0;
+const optionsPanel = document.createElement('div');
+optionsPanel.className = 'ytaf-ui-container areen-settings';
+optionsPanel.dir = 'rtl';
+optionsPanel.style.display = 'none';
+optionsPanel.tabIndex = -1;
+optionsPanel.setAttribute('role','dialog');
+optionsPanel.setAttribute('aria-modal','true');
+optionsPanel.setAttribute('aria-label','اعدادات AreenTube');
+const heading = document.createElement('header');
+heading.innerHTML = '<div><small>AREENTUBE</small><h1>مركز الاعدادات</h1></div><span class="areen-version">v'+__YTAF_VERSION__+'</span>';
+optionsPanel.appendChild(heading);
+const tabs = document.createElement('nav');
+optionsPanel.appendChild(tabs);
+const groupPanels = [];
+groups.forEach((group,i) => {
+  const tab = document.createElement('button');
+  tab.type = 'button'; tab.tabIndex = -1; tab.textContent = group[0];
+  tab.addEventListener('click',()=>selectCategory(i));
+  tabs.appendChild(tab);
+  const panel = document.createElement('section');
+  panel.className = 'areen-group';
+  group[1].forEach((entry,j) => {
+    const label = createConfigCheckbox(entry[0],entry[1]);
+    label.addEventListener('click',()=>{selected=j; paintSelection();});
+    panel.appendChild(label);
+  });
+  groupPanels.push(panel); optionsPanel.appendChild(panel);
+});
+const footer = document.createElement('footer');
+footer.innerHTML = '<span>◀ ▶  المواضيع</span><span>▲ ▼  الخيارات</span><span>OK  تغيير</span><span>الزر الاخضر / رجوع  اغلاق</span>';
+optionsPanel.appendChild(footer);
 document.body.appendChild(optionsPanel);
-
 let optionsPanelVisible = false;
 let previousFocus = null;
 let swallowed = {};
-function rows() { return Array.from(optionsPanel.querySelectorAll('input[type=checkbox]')); }
-function focusRow(index) { const list=rows(); const item=list[Math.max(0,Math.min(index,list.length-1))]; if(item){item.focus(); item.scrollIntoView({block:'nearest'});} }
-
-/**
- * Show or hide the options panel.
- * @param {boolean} [visible=true] Whether to show the options panel.
- */
+function rows() { return Array.from(groupPanels[category].querySelectorAll('input')); }
+function paintSelection() {
+  groupPanels.forEach((panel,i)=>{panel.style.display=i===category?'block':'none';});
+  Array.from(tabs.children).forEach((tab,i)=>tab.classList.toggle('is-active',i===category));
+  rows().forEach((row,i)=>row.parentNode.classList.toggle('is-selected',i===selected));
+}
+function selectCategory(index) { category=(index+groups.length)%groups.length; selected=0; paintSelection(); }
+function focusRow(index) { selected=Math.max(0,Math.min(index,rows().length-1)); paintSelection(); }
 function showOptionsPanel(visible) {
   visible ??= true;
-
   if (visible && !optionsPanelVisible) {
-    console.debug('Showing and focusing options panel!');
-    previousFocus = document.activeElement;
-    optionsPanel.style.display = 'block';
-    optionsPanelVisible = true;
-    focusRow(0);
+    previousFocus=document.activeElement;
+    optionsPanelVisible=true;
+    optionsPanel.style.display='flex';
+    selectCategory(category);
+    optionsPanel.focus();
   } else if (!visible && optionsPanelVisible) {
-    console.debug('Hiding options panel!');
-    optionsPanel.style.display = 'none';
-    optionsPanel.blur();
-    optionsPanelVisible = false;
+    optionsPanelVisible=false;
+    optionsPanel.style.display='none';
     if(previousFocus && document.body.contains(previousFocus)) previousFocus.focus();
-    previousFocus = null;
+    previousFocus=null;
   }
 }
-
-window.ytaf_showOptionsPanel = showOptionsPanel;
-window.addEventListener('focusin', (evt) => { if(optionsPanelVisible && !optionsPanel.contains(evt.target)) { evt.stopImmediatePropagation(); focusRow(0); } }, true);
+window.ytaf_showOptionsPanel=showOptionsPanel;
+window.addEventListener('focusin',evt=>{
+  if(optionsPanelVisible && !optionsPanel.contains(evt.target)) {
+    evt.stopImmediatePropagation(); optionsPanel.focus();
+  }
+},true);
+window.addEventListener('click',evt=>{
+  if(optionsPanelVisible && !optionsPanel.contains(evt.target)) {
+    evt.preventDefault(); evt.stopImmediatePropagation();
+  }
+},true);
+paintSelection();
 
 const eventHandler = (evt) => {
   console.debug(
@@ -180,9 +163,9 @@ const eventHandler = (evt) => {
     evt.preventDefault(); evt.stopImmediatePropagation();
     if (evt.type === 'keydown') {
       if (color === 'green' || code === 27 || code === 461) showOptionsPanel(false);
-      else if (code === 38 || code === 40 || code === 9) focusRow(Math.max(0,rows().indexOf(document.activeElement)) + (code === 38 || (code === 9 && evt.shiftKey) ? -1 : 1));
-      else if (code === 13) { const active=document.activeElement; if(evt instanceof KeyboardEvent && rows().indexOf(active)>=0) active.click(); }
-      else if (code === 37 || code === 39) { const active=document.activeElement; if(rows().indexOf(active)>=0 && active.checked !== (code===39)) active.click(); }
+      else if (code === 38 || code === 40 || code === 9) focusRow(selected + (code === 38 || (code === 9 && evt.shiftKey) ? -1 : 1));
+      else if (code === 13) { const active=rows()[selected]; if(evt instanceof KeyboardEvent && active) active.click(); }
+      else if (code === 37 || code === 39) { selectCategory(category+(code===37?1:-1)); }
     }
     return false;
   }
@@ -371,7 +354,7 @@ initHideLogo();
 
 setTimeout(() => {
   showNotification(
-    'Press [GREEN] to open YTAF configuration screen',
+    'اضغط الزر الاخضر لفتح الاعدادات',
     2000,
     'green'
   );

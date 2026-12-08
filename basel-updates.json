@@ -1,6 +1,6 @@
 {
   "app": "com.baselghanem.youtube.test",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "required": true,
-  "download": "https://raw.githubusercontent.com/BaselGhanem/youtube-webos/basel-lg-standalone-test/downloads/com.baselghanem.youtube.test_0.5.7_all.ipk"
+  "download": "https://raw.githubusercontent.com/BaselGhanem/youtube-webos/basel-lg-standalone-test/downloads/com.baselghanem.youtube.test_0.5.8_all.ipk"
 }
