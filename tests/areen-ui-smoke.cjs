@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+class Element {set innerHTML(v){throw Error('TrustedHTML required')} constructor(tag){this.tag=tag;this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={toggle(){},contains(){return false}};this.events={};} appendChild(c){this.children.push(c);c.parentNode=this;return c;} setAttribute(){} addEventListener(n,f){this.events[n]=f} querySelectorAll(tag){return this.children.flatMap(x=>[...(x.tag===tag?[x]:[]),...x.querySelectorAll(tag)])} contains(x){return this===x||this.children.some(c=>c.contains(x))} focus(){document.activeElement=this} click(){this.checked=!this.checked;if(this.events.change)this.events.change({target:this});}}
+let value={},handlers={},document={head:new Element('head'),body:new Element('body'),createElement:t=>new Element(t),createElementNS:(ns,t)=>new Element(t),documentElement:new Element('html'),addEventListener(){},querySelectorAll(){return []}};
+let window={addEventListener(n,f){handlers[n]=f}};
+class KeyboardEvent {constructor(type,keyCode){this.type=type;this.keyCode=keyCode;} preventDefault(){} stopImmediatePropagation(){}}
+const source=fs.readFileSync('src/ui.js','utf8');let s=source.slice(source.indexOf('const colorCodeMap'),source.indexOf('const COLOR_MAP'));
+let sandbox={document,window,KeyboardEvent,console:{debug(){}},__YTAF_VERSION__:'0.6.2',configRead:k=>!!value[k],configWrite:(k,v)=>value[k]=v,configAddChangeListener(){},setTimeout(){},setInterval(){},location:{hash:''}};
+vm.runInNewContext(s,sandbox);
+function key(t,k){handlers[t](new KeyboardEvent(t,k))}
+key('keydown',404);key('keyup',404);assert.equal(vm.runInNewContext('optionsPanelVisible',sandbox),true);for(let i=0;i<3;i++)key('keydown',37);for(let i=0;i<4;i++)key('keydown',40);key('keydown',13);assert.equal(value.enableSponsorBlockPreview,true);key('keydown',404);key('keyup',404);assert.equal(vm.runInNewContext('optionsPanelVisible',sandbox),false);
+vm.runInNewContext(source.slice(source.indexOf('function createAreenLogo'),source.indexOf('function applyUIFixes'))+';initHideLogo();showAreenIntro();',sandbox);
+assert(document.body.children.some(x=>x.className==='areen-brand' && x.children[0].tag==='svg'));assert(document.body.children.some(x=>x.className==='areen-intro' && x.children[0].tag==='svg'));console.log('PASS: TrustedHTML forbidden; green menu opens, all four subjects, last option toggles, logo and intro created');
