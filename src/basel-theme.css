@@ -1,0 +1,32 @@
+/* Opt-in treatment for the TV browsing shell. No video or content filtering. */
+html.basel-theme body {
+  background-color: #080f14 !important;
+}
+html.basel-theme ytlr-app,
+html.basel-theme ytlr-app-shell,
+html.basel-theme ytlr-browse,
+html.basel-theme ytlr-guide-renderer {
+  background-color: #0b171d !important;
+}
+html.basel-theme ytlr-thumbnail-details,
+html.basel-theme ytlr-tile-header-renderer {
+  border-radius: .42rem !important;
+}
+html.basel-theme ytlr-tile-renderer.zylon-focus,
+html.basel-theme ytlr-tile-renderer:focus {
+  outline: .14rem solid #26e5d3 !important;
+  outline-offset: .1rem;
+  border-radius: .48rem;
+  box-shadow: 0 0 .85rem rgba(9,153,153,.5) !important;
+}
+html.basel-theme ytlr-guide-entry-renderer.zylon-focus,
+html.basel-theme ytlr-guide-entry-renderer:focus {
+  background-color: #116b70 !important;
+  border-radius: .36rem;
+}
+html.basel-theme ytlr-redux-connect-ytlr-logo-entity {
+  filter: drop-shadow(0 0 .16rem rgba(38,229,211,.4));
+}
+@media (prefers-reduced-motion: reduce) {
+  html.basel-theme * { scroll-behavior: auto !important; }
+}

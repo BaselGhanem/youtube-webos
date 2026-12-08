@@ -7,6 +7,7 @@ import {
   configGetDesc
 } from './config.js';
 import './ui.css';
+import './basel-theme.css';
 import { requireElement } from './player_api/helpers';
 
 // We handle key events ourselves.
@@ -119,9 +120,10 @@ function createOptionsPanel() {
   );
 
   const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'webOS YouTube Extended';
+  elmHeading.textContent = 'BASEL TV  |  Settings';
   elmContainer.appendChild(elmHeading);
 
+  elmContainer.appendChild(createConfigCheckbox('baselTheme'));
   elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
   elmContainer.appendChild(createConfigCheckbox('upgradeThumbnails'));
   elmContainer.appendChild(createConfigCheckbox('hideLogo'));
@@ -173,7 +175,7 @@ function showOptionsPanel(visible) {
 
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
-    optionsPanel.style.display = 'block';
+    optionsPanel.style.display = 'grid';
     optionsPanel.focus();
     optionsPanelVisible = true;
   } else if (!visible && optionsPanelVisible) {
@@ -373,6 +375,13 @@ async function initAudioOnlyToggle() {
   });
 }
 
+function applyBaselTheme(enabled) {
+  document.documentElement.classList.toggle('basel-theme', enabled === true);
+}
+applyBaselTheme(configRead('baselTheme'));
+configAddChangeListener('baselTheme', (evt) => {
+  applyBaselTheme(evt.detail.newValue);
+});
 applyUIFixes();
 initHideLogo();
 
