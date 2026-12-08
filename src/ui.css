@@ -174,3 +174,10 @@
 .areen-settings footer{display:flex;justify-content:space-between;align-items:center;color:#aabec3;font-size:.63rem;border-top:1px solid #30494d;padding-top:.55rem;margin-top:.35rem;}
 
 .areen-brand svg{display:block;width:7.5rem;height:auto;}
+
+.areen-intro{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#24242d,#0a0b10 64%);pointer-events:none;transition:opacity .25s ease;}
+.areen-intro svg{width:42vw;max-width:760px;height:auto;animation:areen-reveal .55s ease both;filter:drop-shadow(0 8px 32px rgba(255,0,51,.15));}
+.areen-intro-line{width:12vw;height:3px;border-radius:5px;background:#ff0033;margin-top:3vh;animation:areen-reveal .75s ease both;}
+.areen-intro.is-done{opacity:0;}
+@keyframes areen-reveal{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.areen-settings{z-index:2147483000!important;visibility:visible!important;opacity:1!important;}

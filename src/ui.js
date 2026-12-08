@@ -10,7 +10,7 @@ import './ui.css';
 import { requireElement } from './player_api/helpers';
 
 // We handle key events ourselves.
-window.__spatialNavigation__.keyMode = 'NONE';
+if (window.__spatialNavigation__) window.__spatialNavigation__.keyMode = 'NONE';
 
 
 
@@ -109,6 +109,7 @@ document.body.appendChild(optionsPanel);
 let optionsPanelVisible = false;
 let previousFocus = null;
 let swallowed = {};
+let greenPressed = false;
 function rows() { return Array.from(groupPanels[category].querySelectorAll('input')); }
 function paintSelection() {
   groupPanels.forEach((panel,i)=>{panel.style.display=i===category?'block':'none';});
@@ -122,12 +123,14 @@ function showOptionsPanel(visible) {
   if (visible && !optionsPanelVisible) {
     previousFocus=document.activeElement;
     optionsPanelVisible=true;
-    optionsPanel.style.display='flex';
+    if (!document.body.contains(optionsPanel)) document.body.appendChild(optionsPanel);
+    optionsPanel.style.setProperty('display','flex','important');
+    optionsPanel.style.setProperty('z-index','2147483000','important');
     selectCategory(category);
     optionsPanel.focus();
   } else if (!visible && optionsPanelVisible) {
     optionsPanelVisible=false;
-    optionsPanel.style.display='none';
+    optionsPanel.style.setProperty('display','none','important');
     if(previousFocus && document.body.contains(previousFocus)) previousFocus.focus();
     previousFocus=null;
   }
@@ -156,7 +159,13 @@ const eventHandler = (evt) => {
 
   if (document.documentElement.classList.contains('basel-update-required')) { evt.preventDefault(); evt.stopImmediatePropagation(); return false; }
   const code = evt.keyCode || evt.which || evt.charCode;
-  const color = getKeyColor(code) || getKeyColor(evt.charCode);
+  const color = getKeyColor(code) || getKeyColor(evt.charCode) || (/green/i.test(evt.key || '') ? 'green' : null);
+  if (color === 'green') {
+    evt.preventDefault(); evt.stopImmediatePropagation();
+    if (evt.type==='keydown' && !greenPressed) { greenPressed=true; setTimeout(()=>{greenPressed=false;},1200); showOptionsPanel(!optionsPanelVisible); }
+    else if(evt.type==='keyup') { if(!greenPressed) showOptionsPanel(!optionsPanelVisible); greenPressed=false; }
+    return false;
+  }
   if (evt.type !== 'keydown' && swallowed[code]) { evt.preventDefault(); evt.stopImmediatePropagation(); if(evt.type === 'keyup') delete swallowed[code]; return false; }
   if (optionsPanelVisible) {
     if(evt.type === 'keydown') swallowed[code] = true;
@@ -164,7 +173,7 @@ const eventHandler = (evt) => {
     if (evt.type === 'keydown') {
       if (color === 'green' || code === 27 || code === 461) showOptionsPanel(false);
       else if (code === 38 || code === 40 || code === 9) focusRow(selected + (code === 38 || (code === 9 && evt.shiftKey) ? -1 : 1));
-      else if (code === 13) { const active=rows()[selected]; if(evt instanceof KeyboardEvent && active) active.click(); }
+      else if (code === 13) { const active=rows()[selected]; if(active && evt instanceof KeyboardEvent) active.click(); }
       else if (code === 37 || code === 39) { selectCategory(category+(code===37?1:-1)); }
     }
     return false;
@@ -197,6 +206,9 @@ const eventHandler = (evt) => {
 window.addEventListener('keydown', eventHandler, true);
 window.addEventListener('keypress', eventHandler, true);
 window.addEventListener('keyup', eventHandler, true);
+document.addEventListener('keydown', eventHandler, true);
+document.addEventListener('keypress', eventHandler, true);
+document.addEventListener('keyup', eventHandler, true);
 
 const COLOR_MAP = {
   red: 'rgba(255, 0, 0, 0.9)',
@@ -238,6 +250,20 @@ export function showNotification(text, time = 3000, color = 'grey') {
 /**
  * Initialize ability to hide YouTube logo in top right corner.
  */
+function showAreenIntro() {
+  const intro=document.createElement('div');
+  intro.className='areen-intro';
+  intro.innerHTML="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"64\" viewBox=\"0 0 300 64\"><rect x=\"2\" y=\"8\" width=\"76\" height=\"48\" rx=\"13\" fill=\"#ff0033\"/><path d=\"M32 19L32 45L54 32Z\" fill=\"white\"/><g fill=\"white\" transform=\"translate(88 47) scale(0.01753576372865713 -0.01753576372865713)\"><path transform=\"translate(0 0)\" d=\"M985 272H443L357 0H9L507 1493H920L1418 0H1069ZM529 549H897L714 1143Z\"/><path transform=\"translate(1376 0)\" d=\"M904 815Q861 837 819.5 847.5Q778 858 735 858Q611 858 544.0 769.5Q477 681 477 516V0H155V1120H477V936Q539 1046 619.5 1096.5Q700 1147 813 1147Q829 1147 848.0 1145.5Q867 1144 903 1139Z\"/><path transform=\"translate(2235 0)\" d=\"M1161 563V461H408Q419 335 489.5 272.0Q560 209 686 209Q788 209 894.5 242.5Q1001 276 1113 344V68Q999 20 884.5 -4.5Q770 -29 656 -29Q382 -29 230.5 125.5Q79 280 79 559Q79 833 228.0 990.0Q377 1147 638 1147Q876 1147 1018.5 988.0Q1161 829 1161 563ZM830 682Q830 784 776.5 846.5Q723 909 636 909Q543 909 484.5 850.5Q426 792 411 682Z\"/><path transform=\"translate(3435 0)\" d=\"M1161 563V461H408Q419 335 489.5 272.0Q560 209 686 209Q788 209 894.5 242.5Q1001 276 1113 344V68Q999 20 884.5 -4.5Q770 -29 656 -29Q382 -29 230.5 125.5Q79 280 79 559Q79 833 228.0 990.0Q377 1147 638 1147Q876 1147 1018.5 988.0Q1161 829 1161 563ZM830 682Q830 784 776.5 846.5Q723 909 636 909Q543 909 484.5 850.5Q426 792 411 682Z\"/><path transform=\"translate(4635 0)\" d=\"M1168 682V0H844V111V522Q844 667 838.0 722.0Q832 777 818 803Q799 838 766.5 857.5Q734 877 693 877Q592 877 534.5 790.5Q477 704 477 551V0H155V1120H477V956Q550 1054 632.0 1100.5Q714 1147 813 1147Q987 1147 1077.5 1028.0Q1168 909 1168 682Z\"/><path transform=\"translate(5897 0)\" d=\"M9 1493H1247V1202H802V0H455V1202H9Z\"/><path transform=\"translate(7104 0)\" d=\"M144 436V1120H468V1008Q468 917 467.0 779.5Q466 642 466 596Q466 461 472.5 401.5Q479 342 494 315Q514 280 546.0 261.0Q578 242 619 242Q720 242 777.5 328.0Q835 414 835 567V1120H1157V0H835V162Q762 64 680.5 17.5Q599 -29 501 -29Q327 -29 235.5 90.0Q144 209 144 436Z\"/><path transform=\"translate(8366 0)\" d=\"M691 231Q795 231 849.5 315.0Q904 399 904 559Q904 719 849.5 803.0Q795 887 691 887Q588 887 532.5 802.5Q477 718 477 559Q477 400 532.5 315.5Q588 231 691 231ZM477 956Q544 1054 625.0 1100.5Q706 1147 811 1147Q997 1147 1117.0 982.5Q1237 818 1237 559Q1237 300 1117.0 135.5Q997 -29 811 -29Q706 -29 625.0 17.5Q544 64 477 162V0H155V1556H477Z\"/><path transform=\"translate(9635 0)\" d=\"M1161 563V461H408Q419 335 489.5 272.0Q560 209 686 209Q788 209 894.5 242.5Q1001 276 1113 344V68Q999 20 884.5 -4.5Q770 -29 656 -29Q382 -29 230.5 125.5Q79 280 79 559Q79 833 228.0 990.0Q377 1147 638 1147Q876 1147 1018.5 988.0Q1161 829 1161 563ZM830 682Q830 784 776.5 846.5Q723 909 636 909Q543 909 484.5 850.5Q426 792 411 682Z\"/></g></svg>"+ '<div class="areen-intro-line"></div>';
+  document.body.appendChild(intro);
+  const start=Date.now();
+  const timer=setInterval(()=>{
+    const ready=Array.from(document.querySelectorAll('ytlr-tile-renderer, ytlr-guide-entry-renderer, ytlr-account-picker, ytlr-watch-default')).some(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.height>0;});
+    if ((ready && Date.now()-start>700) || Date.now()-start>6500 || optionsPanelVisible) {
+      clearInterval(timer);intro.classList.add('is-done');setTimeout(()=>intro.remove(),250);
+    }
+  },120);
+}
+
 function initHideLogo() {
   // Use real DOM nodes, not an upstream custom-element pseudo-element or data URI.
   const brand = document.createElement('div');
@@ -360,6 +386,7 @@ async function initAudioOnlyToggle() {
 document.documentElement.classList.remove('basel-theme');
 applyUIFixes();
 initHideLogo();
+showAreenIntro();
 
 setTimeout(() => {
   showNotification(
