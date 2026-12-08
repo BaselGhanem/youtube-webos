@@ -138,3 +138,19 @@
 .ytaf-ui-container blockquote {margin:.8rem 0; padding:0; border-top:1px solid #35454d;}
 .ytaf-ui-container .ytaf-ui-version {position:static;color:#a3b9bf;margin-top:.5rem;}
 
+
+/* AreenTube wordmark: preserve upstream logo layout and hide-logo preference. */
+ytlr-redux-connect-ytlr-logo-entity { position: relative !important; }
+ytlr-redux-connect-ytlr-logo-entity > * { opacity: 0 !important; }
+ytlr-redux-connect-ytlr-logo-entity::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22270%22%20height%3D%2260%22%20viewBox%3D%220%200%20270%2060%22%3E%3Crect%20x%3D%222%22%20y%3D%228%22%20width%3D%2276%22%20height%3D%2244%22%20rx%3D%2212%22%20fill%3D%22%23ff0033%22%2F%3E%3Cpath%20d%3D%22M33%2019%2033%2041%2053%2030Z%22%20fill%3D%22white%22%2F%3E%3Ctext%20x%3D%2288%22%20y%3D%2244%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2237%22%20letter-spacing%3D%22-1.7%22%3EAreenTube%3C%2Ftext%3E%3C%2Fsvg%3E") center left / contain no-repeat; pointer-events: none; }
+
+.basel-update-screen {
+ position: fixed; inset: 0; z-index: 2147483647;
+ box-sizing: border-box; background: radial-gradient(ellipse at 70% 15%,#174d51,#080e16 58%);
+ color: #f3ffff; text-align: center; padding: 12vh 12vw;
+ font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center;
+ border: .12rem solid #099999; outline: none;
+}
+.basel-update-screen h1 {font-size: 2.8rem; margin: .5rem 0; color:#73f5df;}
+.basel-update-screen p {font-size: 1.15rem; margin: .5rem 0; max-width: 80%; line-height: 1.5;}
+.basel-version {direction:ltr; letter-spacing:.1em; color:#79dcd5; font-size: .9rem; border:1px solid #427e81; padding:.6rem 1rem; border-radius:2rem;}

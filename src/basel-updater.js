@@ -23,7 +23,7 @@ function showUpdate(v) {
   sub.textContent = 'التحديث الجديد نازل، ومش رح نخليك تتفرج بالنسخة القديمة.';
   const info = document.createElement('div');
   info.className = 'basel-version';
-  info.textContent = 'BASEL TV   •   ' + installed + '  →  ' + v;
+  info.textContent = 'AreenTube   •   ' + installed + '  →  ' + v;
   const help = document.createElement('p');
   help.textContent = 'افتح رابط التحديث على اللابتوب وثبت الحزمة فوق النسخة الحالية باستخدام PowerShell. يوتيوب الرسمي ما بنقرب عليه.';
   const url = document.createElement('p');

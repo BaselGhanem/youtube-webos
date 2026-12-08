@@ -87,7 +87,7 @@ function createOptionsPanel() {
   );
 
   const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'BASEL TV  |  Settings';
+  elmHeading.textContent = 'AreenTube  |  Settings';
   elmContainer.appendChild(elmHeading);
 
   elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
