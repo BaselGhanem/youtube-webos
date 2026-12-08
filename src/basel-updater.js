@@ -1,6 +1,6 @@
 /* A read-only version check. Installation is performed through the official LG CLI. */
 const manifest = 'https://raw.githubusercontent.com/BaselGhanem/youtube-webos/basel-lg-standalone-test/basel-updates.json';
-const installed = '0.5.5';
+const installed = __YTAF_VERSION__;
 let blocking = false;
 let checking = false;
 const newer = (v) => {
@@ -12,8 +12,10 @@ const newer = (v) => {
 function showUpdate(v) {
   if (blocking) return;
   blocking = true;
+  if (typeof window.ytaf_showOptionsPanel === 'function') window.ytaf_showOptionsPanel(false);
   const pane = document.createElement('div');
   pane.className = 'basel-update-screen';
+  document.documentElement.classList.add('basel-update-required');
   pane.dir = 'rtl';
   const title = document.createElement('h1');
   title.textContent = 'يا باسل، استنى شوي! 😄';

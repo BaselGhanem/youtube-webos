@@ -123,77 +123,18 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* Basel TV remote-first settings: compact, readable, reversible. */
+
+/* Dedicated remote-first settings sheet. */
 .ytaf-ui-container {
-  box-sizing: border-box;
-  top: 7%;
-  bottom: 7%;
-  left: 9%;
-  right: 9%;
-  padding: 1.1rem 1.5rem 1rem;
-  background: linear-gradient(145deg, #173137 0%, #0b141e 62%, #080e16 100%);
-  border: .06rem solid #427e81;
-  border-radius: 1rem;
-  box-shadow: 0 .7rem 2rem rgba(0,0,0,.65);
-  display: none;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  grid-auto-rows: minmax(0,auto);
-  align-content: start;
-  column-gap: .65rem;
-  row-gap: .18rem;
-  overflow-y: auto;
+ box-sizing: border-box; position: fixed; top: 5%; bottom: 5%; left: 18%; right: 18%; 
+ background: #101820; border: 1px solid #35454d; border-radius: 18px;
+ padding: 1.2rem 1.6rem; overflow-y: auto; z-index: 99999; box-shadow: 0 0 0 100vw rgba(0,0,0,.78);
 }
-.ytaf-ui-container h1 {
-  grid-column: 1 / -1;
-  text-align: left;
-  font-size: 1.55rem;
-  letter-spacing: .07em;
-  color: #e9ffff;
-  margin: 0 0 .45rem;
-  padding-bottom: .45rem;
-  border-bottom: .06rem solid #23545c;
-}
-.ytaf-ui-container label {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: .22rem .45rem;
-  border-radius: .35rem;
-  background: rgba(255,255,255,.045);
-  font-size: .88rem;
-  line-height: 1.15;
-  color: #e7eff2;
-}
-.ytaf-ui-container label:first-of-type {
-  color: #6af3df;
-  background: rgba(9,153,153,.19);
-}
-.ytaf-ui-container input[type='checkbox'] {
-  flex: 0 0 auto;
-  width: 1.05rem;
-  height: 1.05rem;
-  margin: 0 .35rem 0 0;
-  accent-color: #099999;
-}
-.ytaf-ui-container :focus {
-  outline: .13rem solid #3bdfd0;
-  outline-offset: .06rem;
-  background-color: #246168;
-}
-.ytaf-ui-container blockquote {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: .16rem .65rem;
-  padding: .35rem 0 0;
-  margin: .2rem 0 0;
-  border-top: .06rem solid #23545c;
-}
-.ytaf-ui-container .ytaf-ui-sponsor {
-  grid-column: 1 / -1;
-  color: #91aaaa;
-  font-size: .58rem;
-  margin: .25rem 0 .05rem;
-}
-.ytaf-ui-version {position: static; grid-column: 1 / -1; color: #8bb4b4; font-size: .57rem;}
+.ytaf-ui-container h1 {text-align:left; font-size:1.5rem; margin:0 0 .8rem; color:#eaf5f5;}
+.ytaf-ui-container label {display:flex; align-items:center; min-height:2rem; padding:.35rem .6rem; margin:.12rem 0; background:#1a252e; border-radius:8px; font-size:1rem; line-height:1.25;}
+.ytaf-ui-container input[type=checkbox] {margin:0 .7rem 0 0; width:1.1rem;height:1.1rem; flex:none;}
+.ytaf-ui-container label:focus-within {background:#21575b; box-shadow:inset 4px 0 #71e5d6;}
+.ytaf-ui-container input:focus {outline:3px solid #71e5d6; outline-offset:3px; background:transparent;}
+.ytaf-ui-container blockquote {margin:.8rem 0; padding:0; border-top:1px solid #35454d;}
+.ytaf-ui-container .ytaf-ui-version {position:static;color:#a3b9bf;margin-top:.5rem;}
+

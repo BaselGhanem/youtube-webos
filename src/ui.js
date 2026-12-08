@@ -1,4 +1,4 @@
-/*global navigate, __YTAF_VERSION__*/
+/*global __YTAF_VERSION__*/
 import './spatial-navigation-polyfill.js';
 import {
   configAddChangeListener,
@@ -7,13 +7,13 @@ import {
   configGetDesc
 } from './config.js';
 import './ui.css';
-import './basel-theme.css';
+
 import { requireElement } from './player_api/helpers';
 
 // We handle key events ourselves.
 window.__spatialNavigation__.keyMode = 'NONE';
 
-const ARROW_KEY_CODE = { 37: 'left', 38: 'up', 39: 'right', 40: 'down' };
+
 
 const colorCodeMap = new Map([
   [403, 'red'],
@@ -71,7 +71,9 @@ function createOptionsPanel() {
 
   elmContainer.classList.add('ytaf-ui-container');
   elmContainer.style['display'] = 'none';
-  elmContainer.setAttribute('tabindex', 0);
+  elmContainer.setAttribute('tabindex', '-1');
+  elmContainer.setAttribute('role', 'dialog');
+  elmContainer.setAttribute('aria-modal', 'true');
 
   elmContainer.addEventListener(
     'focus',
@@ -84,46 +86,10 @@ function createOptionsPanel() {
     true
   );
 
-  elmContainer.addEventListener(
-    'keydown',
-    (evt) => {
-      console.debug('Options panel key event:', evt.type, evt.charCode);
-
-      if (getKeyColor(evt.charCode) === 'green') {
-        return;
-      }
-
-      if (evt.keyCode in ARROW_KEY_CODE) {
-        navigate(ARROW_KEY_CODE[evt.keyCode]);
-      } else if (evt.keyCode === 13) {
-        // "OK" button
-
-        /**
-         * The YouTube app generates these "OK" events from clicks (including
-         * with the Magic Remote), and we don't want to send a duplicate click
-         * event for those. Youtube uses the `Event` class instead of
-         * `KeyboardEvent` so we check for that.
-         * See issue #143 and #200 for context.
-         */
-        if (evt instanceof KeyboardEvent) {
-          document.activeElement.click();
-        }
-      } else if (evt.keyCode === 27) {
-        // Back button
-        showOptionsPanel(false);
-      }
-
-      evt.preventDefault();
-      evt.stopPropagation();
-    },
-    true
-  );
-
   const elmHeading = document.createElement('h1');
   elmHeading.textContent = 'BASEL TV  |  Settings';
   elmContainer.appendChild(elmHeading);
 
-  elmContainer.appendChild(createConfigCheckbox('baselTheme'));
   elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
   elmContainer.appendChild(createConfigCheckbox('upgradeThumbnails'));
   elmContainer.appendChild(createConfigCheckbox('hideLogo'));
@@ -165,6 +131,10 @@ const optionsPanel = createOptionsPanel();
 document.body.appendChild(optionsPanel);
 
 let optionsPanelVisible = false;
+let previousFocus = null;
+let swallowed = {};
+function rows() { return Array.from(optionsPanel.querySelectorAll('input[type=checkbox]')); }
+function focusRow(index) { const list=rows(); const item=list[Math.max(0,Math.min(index,list.length-1))]; if(item){item.focus(); item.scrollIntoView({block:'nearest'});} }
 
 /**
  * Show or hide the options panel.
@@ -175,18 +145,22 @@ function showOptionsPanel(visible) {
 
   if (visible && !optionsPanelVisible) {
     console.debug('Showing and focusing options panel!');
-    optionsPanel.style.display = 'grid';
-    optionsPanel.focus();
+    previousFocus = document.activeElement;
+    optionsPanel.style.display = 'block';
     optionsPanelVisible = true;
+    focusRow(0);
   } else if (!visible && optionsPanelVisible) {
     console.debug('Hiding options panel!');
     optionsPanel.style.display = 'none';
     optionsPanel.blur();
     optionsPanelVisible = false;
+    if(previousFocus && document.body.contains(previousFocus)) previousFocus.focus();
+    previousFocus = null;
   }
 }
 
 window.ytaf_showOptionsPanel = showOptionsPanel;
+window.addEventListener('focusin', (evt) => { if(optionsPanelVisible && !optionsPanel.contains(evt.target)) { evt.stopImmediatePropagation(); focusRow(0); } }, true);
 
 const eventHandler = (evt) => {
   console.debug(
@@ -197,14 +171,30 @@ const eventHandler = (evt) => {
     evt.defaultPrevented
   );
 
-  if (getKeyColor(evt.charCode) === 'green') {
+  if (document.documentElement.classList.contains('basel-update-required')) { evt.preventDefault(); evt.stopImmediatePropagation(); return false; }
+  const code = evt.keyCode || evt.which || evt.charCode;
+  const color = getKeyColor(code) || getKeyColor(evt.charCode);
+  if (evt.type !== 'keydown' && swallowed[code]) { evt.preventDefault(); evt.stopImmediatePropagation(); if(evt.type === 'keyup') delete swallowed[code]; return false; }
+  if (optionsPanelVisible) {
+    if(evt.type === 'keydown') swallowed[code] = true;
+    evt.preventDefault(); evt.stopImmediatePropagation();
+    if (evt.type === 'keydown') {
+      if (color === 'green' || code === 27 || code === 461) showOptionsPanel(false);
+      else if (code === 38 || code === 40 || code === 9) focusRow(Math.max(0,rows().indexOf(document.activeElement)) + (code === 38 || (code === 9 && evt.shiftKey) ? -1 : 1));
+      else if (code === 13) { const active=document.activeElement; if(evt instanceof KeyboardEvent && rows().indexOf(active)>=0) active.click(); }
+      else if (code === 37 || code === 39) { const active=document.activeElement; if(rows().indexOf(active)>=0 && active.checked !== (code===39)) active.click(); }
+    }
+    return false;
+  }
+  if (color === 'green') {
     console.debug('Taking over!');
 
     evt.preventDefault();
-    evt.stopPropagation();
+    evt.stopImmediatePropagation();
 
     if (evt.type === 'keydown') {
       // Toggle visibility.
+      swallowed[code] = true;
       showOptionsPanel(!optionsPanelVisible);
     }
     return false;
@@ -221,9 +211,9 @@ const eventHandler = (evt) => {
   return true;
 };
 
-document.addEventListener('keydown', eventHandler, true);
-document.addEventListener('keypress', eventHandler, true);
-document.addEventListener('keyup', eventHandler, true);
+window.addEventListener('keydown', eventHandler, true);
+window.addEventListener('keypress', eventHandler, true);
+window.addEventListener('keyup', eventHandler, true);
 
 const COLOR_MAP = {
   red: 'rgba(255, 0, 0, 0.9)',
@@ -375,13 +365,7 @@ async function initAudioOnlyToggle() {
   });
 }
 
-function applyBaselTheme(enabled) {
-  document.documentElement.classList.toggle('basel-theme', enabled === true);
-}
-applyBaselTheme(configRead('baselTheme'));
-configAddChangeListener('baselTheme', (evt) => {
-  applyBaselTheme(evt.detail.newValue);
-});
+document.documentElement.classList.remove('basel-theme');
 applyUIFixes();
 initHideLogo();
 
@@ -392,3 +376,4 @@ setTimeout(() => {
     'green'
   );
 });
+
