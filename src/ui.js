@@ -6,6 +6,7 @@ import {
   configWrite
 } from './config.js';
 import './ui.css';
+import { initCinema, cinemaKey, toggleCinema } from './basel-cinema.js';
 
 import { requireElement } from './player_api/helpers';
 
@@ -69,7 +70,7 @@ function createConfigCheckbox(key, title) {
 
 const groups = [
   ['جودة المشاهدة', [['upgradeThumbnails','تحسين جودة الصور المصغرة'], ['forceHighResVideo','تشغيل الفيديو بأعلى دقة متاحة'], ['removeEndscreen','اخفاء بطاقات نهاية الفيديو']]],
-  ['الواجهة والحساب', [['hideLogo','اخفاء الشعار'], ['showWatch','عرض الساعة'], ['removeShorts','اخفاء المقاطع القصيرة من الاشتراكات'], ['autoAccountSelect','الدخول للحساب تلقائيا']]],
+  ['الواجهة والحساب', [['baselCinema','ثيم باسل - الصالة السينمائية'], ['hideLogo','اخفاء الشعار'], ['showWatch','عرض الساعة'], ['removeShorts','اخفاء المقاطع القصيرة من الاشتراكات'], ['autoAccountSelect','الدخول للحساب تلقائيا']]],
   ['الاعلانات والمقاطع', [['enableAdBlock','حجب الاعلانات'], ['enableSponsorBlock','تخطي المقاطع غير المرغوبة'], ['enableSponsorBlockSponsor','تخطي الرعايات التجارية'], ['enableSponsorBlockSelfPromo','تخطي الترويج الذاتي']]],
   ['تفاصيل التخطي', [['enableSponsorBlockIntro','تخطي المقدمة'], ['enableSponsorBlockOutro','تخطي الخاتمة'], ['enableSponsorBlockInteraction','تخطي طلبات الاعجاب والاشتراك'], ['enableSponsorBlockMusicOfftopic','تخطي المقاطع خارج الموسيقى'], ['enableSponsorBlockPreview','تخطي الملخصات والمعاينات']]]
 ];
@@ -185,6 +186,13 @@ const eventHandler = (evt) => {
       else if (code === 37 || code === 39) { selectCategory(category+(code===37?1:-1)); }
     }
     return false;
+  }
+  if (cinemaKey(evt)) {
+    if (evt.type === 'keydown') swallowed[code] = true;
+    return false;
+  }
+  if (color === 'yellow' && evt.type === 'keydown' && !evt.repeat && toggleCinema()) {
+    swallowed[code] = true; evt.preventDefault(); evt.stopImmediatePropagation(); return false;
   }
   if (color === 'green') {
     console.debug('Taking over!');
@@ -410,6 +418,7 @@ document.documentElement.classList.remove('basel-theme');
 applyUIFixes();
 initHideLogo();
 showAreenIntro();
+initCinema();
 
 setTimeout(() => {
   showNotification(

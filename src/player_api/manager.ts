@@ -50,25 +50,21 @@ class PlayerManager
 
   #handlePlayerStateChange = () => {
     const current = this.#player.getPlayerStateObject();
-    const diff = diffPlayerState(
-      this.#lastPlayerState,
-      this.#player.getPlayerStateObject()
-    );
+    const diff = diffPlayerState(this.#lastPlayerState, current);
     this.#lastPlayerState = current;
 
-    // Assume video ID hasn't changed if diff is empty.
-    if (Object.keys(diff).length === 0) return;
-
-    console.debug('[PlayerManager] player state changed', { diff });
-
+    // TV switches can temporarily clear the identifier, or replace it
+    // without changing any of the player state flags.
     const currentVideoID = this.currentVideoID;
-    if (this.#lastVideoID !== currentVideoID) {
-      if (!currentVideoID) throw new Error('unexpected `null` video ID');
-      this.#handleNewVideo(currentVideoID);
+    if (!currentVideoID) return;
+
+    const changedVideo = this.#lastVideoID !== currentVideoID;
+    if (changedVideo) {
       this.#lastVideoID = currentVideoID;
+      this.#handleNewVideo(currentVideoID);
     }
 
-    if (diff.isPlaying) {
+    if (current.isPlaying && (changedVideo || diff.isPlaying)) {
       this.dispatchEvent(new TypedCustomEvent('playbackStart'));
     }
   };
@@ -81,7 +77,7 @@ class PlayerManager
   }
 
   get currentVideoID(): VideoID | null {
-    return this.#player.getVideoData().video_id || null;
+    return this.#player.getVideoData()?.video_id || null;
   }
 
   get playerMode() {

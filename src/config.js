@@ -3,6 +3,7 @@ const CONFIG_KEY = 'ytaf-configuration';
 const configOptions = new Map([
   ['enableAdBlock', { default: true, desc: 'Enable ad blocking' }],
   ['upgradeThumbnails', { default: false, desc: 'Upgrade thumbnail quality' }],
+  ['baselCinema', { default: false, desc: 'Basel Cinema Home' }],
   ['baselTheme', { default: false, desc: 'ثيم باسل | Basel Theme' }],
   [
     'removeShorts',

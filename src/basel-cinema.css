@@ -1,0 +1,41 @@
+.areen-cinema {
+  --areen-accent:#a9f0d6; --areen-shell:#0c1218; --areen-highlight:#ccb482;
+  position:fixed; inset:0; z-index:2147482000; box-sizing:border-box; isolation:isolate;
+  background:radial-gradient(ellipse at 78% 22%,rgba(79,141,128,.21),transparent 50%),var(--areen-shell);
+  color:#f3f5f0; font-family:Almarai,Arial,sans-serif; padding:3.3vh 4.2vw 2.4vh;
+  display:flex; flex-direction:column; justify-content:space-between; gap:1.5vh; overflow:hidden;
+  font-size:clamp(12px,1.1vw,28px);
+}
+.areen-cinema *{box-sizing:border-box}
+.areen-c-top,.areen-c-brand,.areen-c-controls,.areen-c-railhead,.areen-c-footer{display:flex;align-items:center}
+.areen-c-top,.areen-c-railhead,.areen-c-footer{justify-content:space-between}
+.areen-c-top{height:7.3vh;flex:none;border-bottom:1px solid #46544f;padding-bottom:1.3vh}
+.areen-c-brand,.areen-c-controls{gap:1.05vw}
+.areen-c-brand strong,.areen-c-edition{direction:ltr}
+.areen-c-brand strong{font-size:1.5em;letter-spacing:-.055em}
+.areen-c-disc{background:var(--areen-accent);color:#101b19;width:3.25vh;height:3.25vh;border-radius:42%;display:grid;place-items:center;font-size:.8em;box-shadow:0 0 0 5px #ffffff0b}
+.areen-c-edition{font-size:.67em;letter-spacing:.2em;color:var(--areen-highlight);border-inline-start:1px solid #64706a;padding-inline-start:1vw}
+.areen-cinema button{font:inherit;color:inherit;cursor:pointer;outline:none}
+.areen-c-action{min-height:4.5vh;padding:0 .95vw;border:1px solid #62706c;border-radius:.6em;background:#ffffff09}
+.areen-c-action:focus,.areen-c-play:focus{outline:2px solid #e8fff7;outline-offset:3px}
+.areen-c-feature{display:grid;grid-template-columns:.86fr 1.2fr;grid-template-areas:"info poster";flex:none;min-height:34vh;height:44vh;border-radius:1.2em;overflow:hidden;border:1px solid #5a6a64;background:linear-gradient(135deg,#1a2c2c,#18222a 76%);box-shadow:0 .8em 2em #02070862}
+.areen-c-copy{grid-area:info;align-self:center;max-width:100%;padding:1.7vw 2.2vw}
+.areen-c-overline{font-size:.86em;color:var(--areen-highlight);font-weight:700}
+.areen-c-copy h1{font-size:clamp(23px,3.05vw,69px);letter-spacing:-.045em;line-height:1.12;margin:.32em 0;max-height:3.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-align:right}
+.areen-c-copy p{color:#bfd0ca;font-size:.95em;margin:.5em 0 1.3em}
+.areen-c-play{display:inline-block;font-weight:800!important;color:#10201e!important;background:var(--areen-accent);border:0;border-radius:.6em;padding:.7em 1.15em;min-height:5.3vh}
+.areen-c-poster{grid-area:poster;margin:0;position:relative;min-width:0;overflow:hidden;background:linear-gradient(120deg,#30454a,#111b21)}
+.areen-c-poster img{width:100%;height:100%;display:block;object-fit:cover}
+.areen-c-poster:after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,#18222a 0%,transparent 28%),linear-gradient(0deg,#10192054,transparent 48%);pointer-events:none}
+.areen-c-collection{min-height:19vh;display:flex;flex-direction:column;gap:1vh}
+.areen-c-railhead h2{font-size:1.17em;margin:0}
+.areen-c-railhead span{color:var(--areen-highlight);font-family:monospace;letter-spacing:.15em}
+.areen-c-rail{display:flex;direction:ltr;align-items:stretch;gap:.9vw;overflow:hidden;position:relative;padding:.5vh .4vw .4vh}
+.areen-c-tile{flex:0 0 14vw;min-width:0;text-align:start;border:1px solid #4b5b57;background:#18252b;border-radius:.64em;padding:0;overflow:hidden;position:relative}
+.areen-c-tile img{width:100%;height:11vh;display:block;object-fit:cover;background:#2c383e}
+.areen-c-tilelabel{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;padding:.56em .65em;text-align:right}
+.areen-c-tile[aria-current=true]{border-color:var(--areen-accent);background:#26423e}
+.areen-c-tile:focus{outline:2px solid #e8fff7;outline-offset:2px}
+.areen-c-footer{min-height:3.3vh;border-top:1px solid #46544f;color:#b9c9c4;padding-top:.8vh;font-size:.8em;gap:1vw}
+@media(max-height:600px){.areen-c-copy p{margin:.3em 0 .6em}.areen-c-footer{font-size:.72em}}
+@supports not (font-size:clamp(12px,1.1vw,28px)){.areen-cinema{font-size:1.3vw}.areen-c-copy h1{font-size:3vw}}
