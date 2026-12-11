@@ -6,6 +6,24 @@ const html=document.documentElement;
 const layout='areen-cinema-active';
 let layer=null, prior=null, items=[], index=0, heroImage, heroTitle, heroHint, hint, marker, deck=[], buttons=[], busy=false;
 let launchTimer=0, startupTries=0;
+const cleanTitle=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,165);
+function tileTitle(tile){
+  const selectors=['#video-title','#title','[slot="title"]','[class*="video-title"]','[class*="tile-title"]','yt-formatted-string[is-title]','h3','h4'];
+  const header=tile.querySelector('ytlr-tile-header-renderer');
+  for(const root of [header,tile]){
+    if(!root)continue;
+    for(const scope of [root.shadowRoot,root]){
+      if(!scope)continue;
+      for(const selector of selectors){
+        const node=scope.querySelector(selector);
+        if(!node)continue;
+        const result=cleanTitle(node.getAttribute('title')||node.getAttribute('aria-label')||node.textContent);
+        if(result)return result;
+      }
+    }
+  }
+  return cleanTitle(header?.getAttribute('title')||header?.getAttribute('aria-label')||tile.getAttribute('title')||tile.getAttribute('aria-label')||header?.textContent);
+}
 const make=(tag,cls,label)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -37,8 +55,7 @@ function pullItems(){
     const image=imageUrl(raw);
     const match=image?.pathname.match(/^\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\//);
     if(!match||seen.has(match[1]))continue;
-    const titleNode=tile.querySelector('ytlr-tile-header-renderer #title, [id="video-title"], ytlr-tile-header-renderer [class*="title"], ytlr-tile-header-renderer');
-    const title=(titleNode?.textContent||tile.getAttribute('aria-label')||'').trim().replace(/\s+/g,' ').slice(0,165);
+    const title=tileTitle(tile);
     if(!title)continue;
     seen.add(match[1]);
     output.push({id:match[1],image:image.href,title});
@@ -46,12 +63,24 @@ function pullItems(){
   return output;
 }
 
+function positionDeck(selected){
+  const visible=cinemaProfile().railVisible;
+  const start=Math.max(0,Math.min(selected-Math.floor(visible/2),deck.length-visible));
+  for(let i=0;i<deck.length;i++)deck[i].hidden=i<start||i>=start+visible;
+}
+function focusCard(target){
+  index=Math.max(0,Math.min(target,deck.length-1));
+  positionDeck(index);
+  deck[index].focus();
+  detail();
+}
 function detail(){
   const selected=items[index];
   if(!selected)return;
   if(heroImage.getAttribute('src')!==selected.image)heroImage.src=selected.image;
   heroTitle.textContent=selected.title;
-  heroHint.textContent='شغل المقطع بدون ما تضيع مكانك بالتصفح';
+  heroHint.textContent=cinemaProfile().showHint?'شغل المقطع بدون ما تضيع مكانك بالتصفح':'';
+  heroHint.hidden=!cinemaProfile().showHint;
   marker.textContent=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
   for(let i=0;i<deck.length;i++)deck[i].setAttribute('aria-current',String(i===index));
 }
@@ -78,15 +107,17 @@ function applyProfile(){
   layer.style.setProperty('--areen-accent',p.accent);
   layer.style.setProperty('--areen-shell',p.shell);
   layer.style.setProperty('--areen-highlight',p.highlight);
+  layer.style.setProperty('--areen-title-lines',p.titleLines);
   layer.querySelector('.areen-c-edition').textContent=p.edition+'  /  '+profileRevision();
+  positionDeck(index);detail();
 }
 async function updateTheme(expected){
   if(busy||!layer)return;
-  busy=true;setHint('عم نفحص تحديث ثيم باسل...');
+  busy=true;setHint('عم نفحص تحديث العرض...');
   const state=await refreshCinemaProfile(true);
   if(layer!==expected)return;
   busy=false;applyProfile();
-  setHint(state==='updated'?'ثيم باسل تحدث. ما احتجنا نثبت حزمة.':state==='current'?'ثيم باسل على اخر اصدار متاح.':'ما وصلنا للتحديث. النسخة الموجودة بتضل شغالة.');
+  setHint(state==='updated'?'تحدث عرض صالة باسل من دون تثبيت حزمة.':state==='current'?'عرض صالة باسل على اخر اصدار متاح.':'ما وصلنا للتحديث. النسخة الموجودة بتضل شغالة.');
 }
 function open(){
   if(layer||isWatch()||!document.body)return false;
@@ -103,7 +134,7 @@ function open(){
   brand.appendChild(make('span','areen-c-edition'));
   const controls=make('div','areen-c-controls');
   const classic=action('الواجهة الكلاسيكية',close),
-    update=action('تحديث الثيم',()=>updateTheme(pane));
+    update=action('تحديث من هون',()=>updateTheme(pane));
   controls.appendChild(update);controls.appendChild(classic);
   top.appendChild(brand);top.appendChild(controls);pane.appendChild(top);
   const feature=make('div','areen-c-feature');
@@ -127,7 +158,7 @@ function open(){
     n.textContent='';
     const im=make('img');im.alt='';im.decoding='async';im.src=item.image;
     n.appendChild(im);n.appendChild(title);rail.appendChild(n);
-    n.addEventListener('focus',()=>{index=i;detail();if(n.offsetLeft<rail.scrollLeft)rail.scrollLeft=n.offsetLeft;else if(n.offsetLeft+n.offsetWidth>rail.scrollLeft+rail.clientWidth)rail.scrollLeft=n.offsetLeft+n.offsetWidth-rail.clientWidth;});
+    n.addEventListener('focus',()=>{index=i;positionDeck(i);detail();});
     return n;
   });
   collection.appendChild(rail);pane.appendChild(collection);
@@ -138,7 +169,7 @@ function open(){
   layer=pane;buttons=[playBtn,update,classic];
   document.body.appendChild(pane);
   html.classList.add(layout);
-  applyProfile();detail();deck[0].focus();
+  applyProfile();focusCard(0);
   setHint('الزر الاصفر بيفتح وبسكر صالة باسل');
   refreshCinemaProfile(false).then(()=>{if(layer===pane)applyProfile();});
   return true;
@@ -162,19 +193,19 @@ export function cinemaKey(evt){
   const focus=document.activeElement, card=deck.indexOf(focus);
   if((cmd==='enter'||cmd==='toggle')&&evt.repeat)return true;
   if(cmd==='back'||cmd==='toggle'){close();return true;}
-  if(cmd==='enter'&&focus instanceof HTMLButtonElement){focus.click();return true;}
+  if(cmd==='enter'){if(layer.contains(focus)&&focus instanceof HTMLButtonElement)focus.click();else focusCard(index);return true;}
   if(cmd==='tab'){
-    const sequence=buttons.concat(deck);const x=sequence.indexOf(focus);
+    const sequence=buttons.concat(deck.filter(card=>!card.hidden));const x=sequence.indexOf(focus);
     sequence[(x+(evt.shiftKey?-1:1)+sequence.length)%sequence.length].focus();
   }else if(card>=0){
     if(cmd==='up')buttons[0].focus();
-    else if(cmd==='left'||cmd==='right')deck[Math.max(0,Math.min(deck.length-1,card+(cmd==='left'?-1:1)))].focus();
+    else if(cmd==='left'||cmd==='right')focusCard(card+(cmd==='left'?-1:1));
   }else if(cmd==='down'){
-    (focus===buttons[0]?deck[index]:buttons[0]).focus();
+    if(focus===buttons[0])focusCard(index);else buttons[0].focus();
   }else if(cmd==='up'&&focus===buttons[0])buttons[1].focus();
   else if(cmd==='left'||cmd==='right'){
     const head=buttons.slice(1);const here=head.indexOf(focus);
-    (here<0?head[0]:head[(here+1)%head.length]).focus();
+    if(here<0)head[0].focus();else {const hereX=focus.getBoundingClientRect().left;const other=head[1-here];const delta=other.getBoundingClientRect().left-hereX;if(cmd==='left'?delta<0:delta>0)other.focus();}
   }
   return true;
 }

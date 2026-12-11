@@ -20,3 +20,12 @@ This experimental branch is based on [webosbrew/youtube-webos](https://github.co
 - A short status appears only during a prolonged watch transition. Transient
   missing video IDs no longer throw in the player state handler. Real decoder
   and loading time must still be checked on the target LG.
+
+### 0.6.4 test
+- Cinema keeps the focused card inside a fixed visible rail and extracts titles
+  from the rendered tile, including open component shadow roots.
+- Cinema's remote update accepts validated colors, card density, title lines
+  and helper visibility. It never loads executable updates. LG's package
+  still needs Developer Mode installation; keep the official app untouched.
+- The watch view paints a temporary loading panel before the first frame.
+  This is a UI fallback, not a change to decoder or streaming speed.

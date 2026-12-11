@@ -1,88 +1,70 @@
-// Handles the empty interval between sources, never seeks, reloads, or
-// intercepts a control. The real player still owns playback and errors.
+// UI only: the media engine keeps ownership of playback, loading and errors.
 export function installPlaybackTransition(win) {
-  const doc = win.document;
-  const events = ['emptied', 'loadstart', 'playing', 'error', 'abort', 'ended'];
-  let active = null;
-  let delayed = 0;
-  let deadline = 0;
-  let badge = null;
-  let observer = null;
-
-  function clear() {
-    active = null;
-    win.clearTimeout(delayed);
-    win.clearTimeout(deadline);
-    if (badge) badge.remove();
-    if (observer) observer.disconnect();
-    badge = null;
-    observer = null;
+  const doc=win.document;
+  const watchPath=()=>/^#\/?watch(?:\?|\/|$)/i.test(win.location.hash);
+  const key=()=>watchPath()?(win.location.hash.match(/[?&]v=([\w-]{11})(?:[&#]|$)/)||[])[1]||'watch':'';
+  let token=0,route='',settled='',active=null,matte=null,delay=0,timeout=0,grace=0,frame=null;
+  function clear(){
+    token++;win.clearTimeout(delay);win.clearTimeout(timeout);win.clearTimeout(grace);
+    if(active&&frame!==null&&typeof active.cancelVideoFrameCallback==='function')active.cancelVideoFrameCallback(frame);
+    if(matte)matte.remove();active=null;matte=null;frame=null;
   }
-
-  function isWatchVideo(video) {
-    if (!(video instanceof win.HTMLVideoElement) || !doc.body || doc.hidden) return false;
-    const root = video.closest('ytlr-watch-default,ytlr-watch-default-renderer');
-    const player = video.closest('.html5-video-player');
-    if (!root || !player || root.getAttribute('aria-hidden') === 'true') return false;
-    if (typeof player.isInline !== 'function') return false;
-    try {
-      if (player.isInline() || player.getVideoStats?.()?.el === 'shortspage') return false;
-    } catch (_) { return false; }
-    const frame = video.getBoundingClientRect();
-    return frame.width >= win.innerWidth * .65 && frame.height >= win.innerHeight * .52 &&
-      frame.bottom >= win.innerHeight * .52 && frame.right >= win.innerWidth * .65 &&
-      frame.top < win.innerHeight * .35 && frame.left < win.innerWidth * .35 &&
-      win.getComputedStyle(video).visibility === 'visible';
+  function finish(){settled=route;clear();}
+  function arm(next){
+    clear();route=next;settled='';
+    if(!route||doc.hidden||!doc.body)return;
+    const generation=token;
+    delay=win.setTimeout(()=>{
+      if(token!==generation||doc.hidden||key()!==route)return;
+      matte=doc.createElement('div');matte.setAttribute('role','status');matte.dir='rtl';
+      matte.textContent='عم يفتح الفيديو';
+      Object.assign(matte.style,{position:'fixed',top:'0',left:'0',right:'0',bottom:'0',
+        zIndex:'2147481500',pointerEvents:'none',display:'flex',alignItems:'center',justifyContent:'center',
+        color:'#f1f7f8',background:'#101b22 radial-gradient(ellipse at center,#253939,#101b22 70%)',font:'600 26px Arial, sans-serif'});
+      doc.body.appendChild(matte);
+    },125);
+    timeout=win.setTimeout(()=>{if(token===generation)finish();},6000);
   }
-
-  function reveal(source) {
-    if (active !== source) return;
-    if (!isWatchVideo(source) || source.error || source.readyState >= 2) {
-      clear();
+  function onRoute(){
+    const next=key();
+    if(next!==route)arm(next);
+  }
+  function onMedia(e){
+    const v=e.target;
+    if(!(v instanceof win.HTMLVideoElement)||!key()||doc.hidden||
+       !v.closest('ytlr-watch-default,ytlr-watch-default-renderer,.html5-video-player'))return;
+    const player=v.closest('.html5-video-player');
+    try{if(player&&typeof player.isInline==='function'&&player.isInline())return;}catch(_){}
+    onRoute();
+    if(e.type==='loadstart'||e.type==='emptied'){
+      if(settled===route&&e.type==='loadstart')arm(route);
+      if(!active)active=v;
       return;
     }
-    badge = doc.createElement('div');
-    badge.setAttribute('role', 'status');
-    badge.dir = 'rtl';
-    badge.textContent = 'لحظة، عم نجهز الفيديو…';
-    Object.assign(badge.style, {
-      position: 'fixed', left: '50%', bottom: '16%', transform: 'translateX(-50%)',
-      zIndex: '2147481500', pointerEvents: 'none', padding: '12px 22px',
-      color: '#f1f7f8', backgroundColor: '#172530', border: '1px solid #547478',
-      borderRadius: '12px', font: '600 22px/1.4 Arial, sans-serif'
-    });
-    doc.body.appendChild(badge);
-    // Observe only while displayed, so leaving/replacing the watch view clears
-    // the badge even without a final event from the old media.
-    if (win.MutationObserver) {
-      observer = new win.MutationObserver(() => {
-        if (!isWatchVideo(source)) clear();
-      });
-      observer.observe(doc.body, { childList: true, subtree: true });
+    if(settled===route||(active&&active!==v))return;
+    if(e.type==='error'||e.type==='abort'||e.type==='ended'){finish();return;}
+    if(e.type!=='playing'&&e.type!=='timeupdate')return;
+    active=v;
+    if(!grace){
+      const generation=token, start=v.currentTime;
+      if(typeof v.requestVideoFrameCallback==='function'){
+        frame=v.requestVideoFrameCallback(()=>{if(generation===token&&active===v)finish();});
+      }
+      grace=win.setTimeout(()=>{if(generation===token&&active===v)finish();},350);
+      if(typeof v.requestVideoFrameCallback!=='function'&&e.type==='timeupdate'&&start>0&&v.readyState>=2)finish();
     }
-    deadline = win.setTimeout(clear, 7000);
   }
-
-  function onMedia(event) {
-    const video = event.target;
-    if (event.type !== 'emptied' && event.type !== 'loadstart') {
-      if (video === active) clear();
-      return;
-    }
-    if (!isWatchVideo(video)) return;
-    if (video === active) return; // browsers may emit both signals for one source
-    clear();
-    active = video;
-    delayed = win.setTimeout(() => reveal(video), 350);
-  }
-
-  for (const name of events) doc.addEventListener(name, onMedia, true);
-  doc.addEventListener('visibilitychange', clear);
-  win.addEventListener('pagehide', clear);
-  return () => {
-    clear();
-    for (const name of events) doc.removeEventListener(name, onMedia, true);
-    doc.removeEventListener('visibilitychange', clear);
-    win.removeEventListener('pagehide', clear);
+  function hide(){if(doc.hidden){settled=route;clear();}}
+  function leave(){route='';finish();}
+  const events=['emptied','loadstart','playing','timeupdate','error','abort','ended'];
+  for(const name of events)doc.addEventListener(name,onMedia,true);
+  doc.addEventListener('visibilitychange',hide);
+  win.addEventListener('hashchange',onRoute);
+  win.addEventListener('pagehide',leave);
+  onRoute();
+  return ()=>{
+    leave();
+    for(const name of events)doc.removeEventListener(name,onMedia,true);
+    doc.removeEventListener('visibilitychange',hide);win.removeEventListener('hashchange',onRoute);win.removeEventListener('pagehide',leave);
   };
 }
